@@ -1,0 +1,293 @@
+### `index.html`
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskflow - Gerenciador de Tarefas</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        darkBg: '#0f172a',
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+                        'glass-hover': '0 10px 40px 0 rgba(14, 165, 233, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col justify-between text-slate-100 overflow-x-hidden">
+
+    <!-- Header / Navbar -->
+    <header class="w-full py-4 px-6 glass-panel border-b border-slate-800/80 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                    </svg>
+                </div>
+                <span class="text-xl font-bold bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent tracking-tight">Taskflow</span>
+            </div>
+            
+            <!-- User Menu -->
+            <div id="userMenu" class="hidden flex items-center gap-4">
+                <div class="text-right hidden sm:block">
+                    <p class="text-[10px] text-slate-400 uppercase tracking-wider">Logado como</p>
+                    <p id="userNameDisplay" class="text-xs font-semibold text-slate-200"></p>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center font-bold text-brand-500 border border-slate-600" id="userAvatar">
+                    U
+                </div>
+                <button id="btnLogout" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition duration-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    Sair
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow flex items-center justify-center px-4 py-8">
+        
+        <!-- Screen: Login -->
+        <section id="screenLogin" class="w-full max-w-md transition-all duration-300 transform scale-100 opacity-100">
+            <div class="glass-panel rounded-2xl p-8 shadow-glass hover:shadow-glass-hover transition-all duration-500 border border-slate-700/30">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold tracking-tight text-white mb-2">Bem-vindo de volta</h2>
+                    <p class="text-slate-400 text-sm">Acesse sua conta para gerenciar suas tarefas</p>
+                </div>
+
+                <!-- Global login error -->
+                <div id="loginGlobalError" class="hidden mb-4 p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-lg text-rose-400 text-xs flex items-start gap-2 animate-pulse">
+                    <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <span id="loginGlobalErrorMsg">Credenciais incorretas.</span>
+                </div>
+
+                <form id="formLogin" class="space-y-5" novalidate>
+                    <!-- Email input -->
+                    <div>
+                        <label for="loginEmail" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">E-mail</label>
+                        <input type="email" id="loginEmail" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/60 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-300 text-sm" placeholder="exemplo@email.com">
+                        <p id="errorLoginEmail" class="hidden text-rose-400 text-[11px] mt-1.5 pl-1"></p>
+                    </div>
+
+                    <!-- Password input -->
+                    <div>
+                        <label for="loginPassword" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Senha</label>
+                        <input type="password" id="loginPassword" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/60 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-300 text-sm" placeholder="••••••••">
+                        <p id="errorLoginPassword" class="hidden text-rose-400 text-[11px] mt-1.5 pl-1"></p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition duration-300 shadow-lg shadow-brand-500/20 hover:shadow-brand-500/30 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        <span>Entrar</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-sm">
+                    <span class="text-slate-400">Não tem uma conta?</span>
+                    <button id="btnGoToRegister" class="text-brand-500 hover:text-brand-400 font-semibold ml-1 focus:outline-none transition-colors duration-200">Cadastre-se</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen: Register -->
+        <section id="screenRegister" class="w-full max-w-md hidden transition-all duration-300 transform scale-95 opacity-0">
+            <div class="glass-panel rounded-2xl p-8 shadow-glass hover:shadow-glass-hover transition-all duration-500 border border-slate-700/30">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold tracking-tight text-white mb-2">Criar nova conta</h2>
+                    <p class="text-slate-400 text-sm">Cadastre-se para começar a organizar suas tarefas</p>
+                </div>
+
+                <form id="formRegister" class="space-y-5" novalidate>
+                    <!-- Name input -->
+                    <div>
+                        <label for="registerName" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Nome Completo</label>
+                        <input type="text" id="registerName" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/60 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-300 text-sm" placeholder="Nome Sobrenome">
+                        <p id="errorRegisterName" class="hidden text-rose-400 text-[11px] mt-1.5 pl-1"></p>
+                    </div>
+
+                    <!-- Email input -->
+                    <div>
+                        <label for="registerEmail" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">E-mail</label>
+                        <input type="email" id="registerEmail" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/60 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-300 text-sm" placeholder="exemplo@email.com">
+                        <p id="errorRegisterEmail" class="hidden text-rose-400 text-[11px] mt-1.5 pl-1"></p>
+                    </div>
+
+                    <!-- Password input -->
+                    <div>
+                        <label for="registerPassword" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Senha</label>
+                        <input type="password" id="registerPassword" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/60 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-300 text-sm" placeholder="Mínimo 6 caracteres">
+                        <p id="errorRegisterPassword" class="hidden text-rose-400 text-[11px] mt-1.5 pl-1"></p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition duration-300 shadow-lg shadow-brand-500/20 hover:shadow-brand-500/30 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        <span>Registrar e Entrar</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-sm">
+                    <span class="text-slate-400">Já possui uma conta?</span>
+                    <button id="btnGoToLogin" class="text-brand-500 hover:text-brand-400 font-semibold ml-1 focus:outline-none transition-colors duration-200">Faça login</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen: Dashboard -->
+        <section id="screenDashboard" class="w-full max-w-3xl hidden transition-all duration-300 transform scale-95 opacity-0 flex flex-col gap-6">
+            
+            <!-- Welcome Header -->
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700/30 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                        Olá, <span id="dashboardWelcomeName" class="text-brand-500">Usuário</span>! 👋
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">Crie e organize suas tarefas diárias de forma simples.</p>
+                </div>
+                <!-- Stats Indicators -->
+                <div class="flex items-center gap-3">
+                    <div class="px-3.5 py-1.5 bg-slate-900/80 rounded-xl border border-slate-800 text-center min-w-[70px]">
+                        <span class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pendentes</span>
+                        <span id="statPending" class="text-lg font-bold text-amber-400">0</span>
+                    </div>
+                    <div class="px-3.5 py-1.5 bg-slate-900/80 rounded-xl border border-slate-800 text-center min-w-[70px]">
+                        <span class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Concluídas</span>
+                        <span id="statCompleted" class="text-lg font-bold text-emerald-400">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Creation Form Card -->
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700/30">
+                <h3 class="text-base font-bold text-slate-200 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                    </svg>
+                    Nova Tarefa
+                </h3>
+                <form id="formTodo" class="space-y-4" novalidate>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Title field -->
+                        <div class="md:col-span-2">
+                            <label for="todoTitle" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Título da Tarefa *</label>
+                            <input type="text" id="todoTitle" class="w-full px-4 py-2.5 bg-slate-950/60 border border-slate-700/60 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-300 text-sm" placeholder="O que você precisa fazer?">
+                            <p id="errorTodoTitle" class="hidden text-rose-400 text-[11px] mt-1.5 pl-1"></p>
+                        </div>
+                        
+                        <!-- Type/Category field -->
+                        <div>
+                            <label for="todoType" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Tipo *</label>
+                            <select id="todoType" class="w-full px-4 py-2.5 bg-slate-950/60 border border-slate-700/60 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-300 text-sm appearance-none cursor-pointer">
+                                <option value="Trabalho">Trabalho</option>
+                                <option value="Pessoal">Pessoal</option>
+                                <option value="Estudos">Estudos</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Description field -->
+                    <div>
+                        <label for="todoDesc" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Descrição (opcional)</label>
+                        <textarea id="todoDesc" rows="3" class="w-full px-4 py-2.5 bg-slate-950/60 border border-slate-700/60 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-300 text-sm resize-none" placeholder="Adicione detalhes sobre a tarefa..."></textarea>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="py-2.5 px-6 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition duration-300 shadow-lg shadow-brand-500/15 hover:shadow-brand-500/20 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 text-sm w-full md:w-auto">
+                            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Adicionar Tarefa
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Task List Card -->
+            <div class="glass-panel rounded-2xl p-6 border border-slate-700/30 min-h-[350px] flex flex-col">
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-800/80">
+                    <h3 class="text-base font-bold text-slate-200">Suas Tarefas</h3>
+                    <!-- Filter Pill Tabs -->
+                    <div class="flex gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
+                        <button id="filterAll" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-500 text-white transition duration-200">Todas</button>
+                        <button id="filterPending" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition duration-200">Pendentes</button>
+                        <button id="filterCompleted" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition duration-200">Concluídas</button>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="todoEmptyState" class="flex-grow flex flex-col items-center justify-center text-center p-8">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-center mb-4 text-slate-500">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                    <h4 id="emptyStateText" class="text-slate-400 font-medium text-sm">Nenhuma tarefa cadastrada ainda.</h4>
+                </div>
+
+                <!-- Todo Items List -->
+                <ul id="todoList" class="space-y-4 hidden flex-grow">
+                    <!-- JS will inject items here -->
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-4 px-6 glass-panel border-t border-slate-800/80 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Taskflow. Desenvolvido com HTML, CSS e Vanilla JS.</p>
+    </footer>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
+```
